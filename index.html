@@ -78,6 +78,29 @@ body.layout-edit .btn,body.layout-edit #joy{outline:3px dashed #ffb020;cursor:mo
 .menuFoot{text-align:center;margin-top:16px;color:#788797;font-size:10px;letter-spacing:2px;font-weight:800}
 @media(max-width:560px){.menuPanel{padding:20px 16px}.menuGrid{grid-template-columns:1fr;gap:10px}.menuIntro{margin-bottom:12px!important}.settingGroup{gap:6px}.settingGroup select{padding:10px}}
 
+
+/* BLOCO FAVELA - ajuste de controles para celular na horizontal */
+#layoutExit{position:fixed;top:58px;left:calc(50% + 92px);transform:translateX(-50%);z-index:30;padding:12px 14px;border:2px solid #fff;border-radius:12px;background:#263646;color:#fff;font-weight:1000;display:none;white-space:nowrap}
+@media (orientation:landscape) and (max-height:600px) and (pointer:coarse){
+  #joy{width:94px;height:94px;left:calc(env(safe-area-inset-left,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+  #knob{left:25px;top:25px;width:40px;height:40px}
+  #fire{width:70px;height:70px;font-size:13px;right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+  #jump{width:54px;height:54px;font-size:10px;right:calc(env(safe-area-inset-right,0px) + 94px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+  #crouch{width:50px;height:50px;font-size:9px;right:calc(env(safe-area-inset-right,0px) + 96px);bottom:calc(env(safe-area-inset-bottom,0px) + 72px)}
+  #aim{width:50px;height:50px;font-size:10px;right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 94px)}
+  #rel{width:82px;height:34px;font-size:9px;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 156px)}
+  #sprint{width:78px;height:34px;font-size:9px;left:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 116px)}
+  #viewMode{font-size:9px;padding:6px 8px;top:calc(env(safe-area-inset-top,0px) + 6px)}
+  #slots{top:calc(env(safe-area-inset-top,0px) + 8px);gap:3px}
+  .slot{width:48px;font-size:9px;padding:3px 0}.slot b{font-size:12px}
+  #hp{top:calc(env(safe-area-inset-top,0px) + 8px);width:82px;height:9px}
+  #ammo{font-size:11px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+}
+@media (orientation:landscape) and (max-height:600px) and (pointer:coarse){
+  #layoutSave,#layoutExit{top:10px;padding:8px 10px;font-size:11px}
+  #layoutSave{left:calc(50% - 82px)}#layoutExit{left:calc(50% + 82px)}
+}
+
 </style>
 </head>
 <body>
@@ -743,9 +766,11 @@ document.getElementById('go').addEventListener('click',()=>{
 // Editor de layout: arraste os controles na tela e salve no próprio navegador.
 const layoutTargets=['joy','fire','jump','crouch','aim'];
 const layoutSave=document.createElement('button');layoutSave.id='layoutSave';layoutSave.textContent='SALVAR LAYOUT';document.body.appendChild(layoutSave);
+const layoutExit=document.createElement('button');layoutExit.id='layoutExit';layoutExit.type='button';layoutExit.textContent='VOLTAR AO MENU';document.body.appendChild(layoutExit);
 let layoutEditing=false,dragNode=null,dragOffset={x:0,y:0};
 function loadLayout(){try{const saved=JSON.parse(localStorage.getItem('blocoFavelaLayout')||'{}');for(const id of layoutTargets){const el=document.getElementById(id),v=saved[id];if(el&&v){el.style.left=v.left;el.style.top=v.top;el.style.right='auto';el.style.bottom='auto';}}}catch(_){}}
-function setLayoutEditing(on){layoutEditing=on;document.body.classList.toggle('layout-edit',on);layoutSave.style.display=on?'block':'none';}
+function setLayoutEditing(on){layoutEditing=on;document.body.classList.toggle('layout-edit',on);layoutSave.style.display=on?'block':'none';layoutExit.style.display=on?'block':'none';}
+layoutExit.addEventListener('click',()=>{setLayoutEditing(false);running=false;document.getElementById('start').style.display='flex';document.getElementById('introSplash').style.display='none';document.querySelector('#start .menuPanel').style.display='block';document.getElementById('start').style.overflow='auto';});
 document.getElementById('editLayoutStart').addEventListener('click',()=>{introFunk.pause();introFunk.currentTime=0;document.getElementById('start').style.display='none';running=true;setLayoutEditing(true);});
 layoutSave.addEventListener('click',()=>{const saved={};for(const id of layoutTargets){const el=document.getElementById(id);if(el){const r=el.getBoundingClientRect();saved[id]={left:r.left+'px',top:r.top+'px'};}}try{localStorage.setItem('blocoFavelaLayout',JSON.stringify(saved));}catch(_){}setLayoutEditing(false);});
 for(const id of layoutTargets){const el=document.getElementById(id);if(!el)continue;el.addEventListener('pointerdown',e=>{if(!layoutEditing)return;e.preventDefault();dragNode=el;const r=el.getBoundingClientRect();dragOffset={x:e.clientX-r.left,y:e.clientY-r.top};el.setPointerCapture?.(e.pointerId);});el.addEventListener('pointermove',e=>{if(!layoutEditing||dragNode!==el)return;const x=Math.max(0,Math.min(innerWidth-el.offsetWidth,e.clientX-dragOffset.x));const y=Math.max(0,Math.min(innerHeight-el.offsetHeight,e.clientY-dragOffset.y));el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';});el.addEventListener('pointerup',()=>{if(dragNode===el)dragNode=null;});el.addEventListener('pointercancel',()=>{if(dragNode===el)dragNode=null;});}
